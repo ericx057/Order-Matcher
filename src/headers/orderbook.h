@@ -10,6 +10,7 @@
 #include <unordered_map>
 #include <functional>
 
+
 using OrderID = uint64_t;
 using Price = double;
 enum Type {buy,sell};
@@ -39,6 +40,7 @@ class OrderBook {
         std::pair<bool, Price> GetBestBid();
         std::pair<bool, Price> GetBestAsk();
     private:
+        mutable std::mutex mutex_;
         using OrderList  = std::list<Order>;
         using OrderIter  = OrderList::iterator;
         

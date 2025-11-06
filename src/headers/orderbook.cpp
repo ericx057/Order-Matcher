@@ -4,6 +4,7 @@
 #include <iostream>
 #include <iterator>
 #include <utility>
+#include <mutex>
 
 //time handler
 std::uint64_t currtime() {
@@ -12,10 +13,10 @@ std::uint64_t currtime() {
             std::chrono::steady_clock::now().time_since_epoch()
         ).count()
     );
-}
 
 //assign id, timestamp, try to match
 std::vector<Trade> OrderBook::AddOrder(Order new_order){
+    std::scoped_lock lock(mutex_);
     new_order.id = nxtID++;
     new_order.time = currtime();
     
@@ -25,6 +26,7 @@ std::vector<Trade> OrderBook::AddOrder(Order new_order){
 }
 
 bool OrderBook::CancelOrder(OrderID id){
+    std::scoped_lock lock(mutex_);
     //find order by ID, if not found return false
     auto map_it = order_map.find(id);
     if(map_it == order_map.end()) return false;
@@ -52,6 +54,7 @@ bool OrderBook::CancelOrder(OrderID id){
 }
 
 void OrderBook::PrintBook(){
+    std::scoped_lock lock(mutex_);
     std::cout<<"ASKS:\n";
     for(const auto&[p, o]: asks){
         for(const auto& od: o){
@@ -67,17 +70,20 @@ void OrderBook::PrintBook(){
 }
 
 std::pair<bool, Order> OrderBook::GetOrder(OrderID id){
+    std::scoped_lock lock(mutex_);
     auto it = order_map.find(id);
     if(it == order_map.end()) return {false, {}};
     return {true, *it->second};
 };
 
 std::pair<bool, Price> OrderBook::GetBestBid(){
+    std::scoped_lock lock(mutex_);
     if(bids.empty()) return {false, {}};
     return {true, bids.begin()->first};
 };
 
 std::pair<bool, Price> OrderBook::GetBestAsk(){
+    std::scoped_lock lock(mutex_);
     if(asks.empty()) return {false, {}};
     return {true, asks.begin()->first};
 };
@@ -85,7 +91,7 @@ std::pair<bool, Price> OrderBook::GetBestAsk(){
 std::vector<Trade> OrderBook::MatchIncomingOrder(Order& inc){
     std::vector<Trade> trades;
 
-    const bool hit_asks = (inc.type == Type::buy); //true means consume ask book
+    const bool temp = (inc.type == Type::buy); //true means consume ask book
 
     auto match_side = [&](auto& book, auto price_crosses){
         while(inc.vol>0 && !book.empty()){
@@ -115,7 +121,7 @@ std::vector<Trade> OrderBook::MatchIncomingOrder(Order& inc){
         }
     };
 
-    if(hit_asks){
+    if(temp){
         match_side(asks, [&](Price bp){ return inc.price >= bp;});
     } else {
         match_side(bids, [&](Price bp){ return inc.price <= bp;});
