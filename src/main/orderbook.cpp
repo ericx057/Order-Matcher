@@ -6,22 +6,22 @@
 #include <utility>
 #include <mutex>
 
-//time handler
+// time handler
 std::uint64_t currtime() {
-    return static_cast<std::uint64_t>(
-        std::chrono::duration_cast<std::chrono::nanoseconds>(
-            std::chrono::steady_clock::now().time_since_epoch()
-        ).count()
-    );
+    return static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());
+}
 
-//assign id, timestamp, try to match
-std::vector<Trade> OrderBook::AddOrder(Order new_order){
+
+// assign id, timestamp, try to match
+std::vector<Trade> OrderBook::AddOrder(Order new_order) {
     std::scoped_lock lock(mutex_);
     new_order.id = nxtID++;
     new_order.time = currtime();
     
     auto trades = MatchIncomingOrder(new_order);
-    if(new_order.vol>0) InsertOrder(std::move(new_order));
+    if (new_order.vol > 0) {
+        InsertOrder(std::move(new_order));
+    }
     return trades;
 }
 
