@@ -1,8 +1,5 @@
-#include <atomic>
-#include <iostream>
-#include <unordered_map>
-#include <vector>
-#include <string>
+#include "order_matcher/core/order_book.h"
+
 #include <algorithm>
 #include <cctype>
 #include <iostream>
@@ -10,8 +7,6 @@
 #include <sstream>
 #include <string>
 #include <vector>
-
-#include "orderbook.h"
 
 namespace {
 void PrintHelp() {
@@ -30,10 +25,10 @@ std::string ToLower(std::string text) {
     std::transform(text.begin(), text.end(), text.begin(), [](unsigned char ch) {
         return static_cast<char>(std::tolower(ch));
     });
-    
+
     return text;
 }
-} // namespace
+}  // namespace
 
 int main() {
     OrderBook order_book;
@@ -82,7 +77,7 @@ int main() {
                 std::cout << "Order accepted (ID assigned after matching)." << '\n';
             } else {
                 std::cout << "Trades executed:" << '\n';
-                for (const auto &trade : trades) {
+                for (const auto& trade : trades) {
                     std::cout << "  incoming=" << trade.incoming_id
                               << " resting=" << trade.resting_id
                               << " price=" << trade.price
